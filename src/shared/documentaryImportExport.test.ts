@@ -584,6 +584,17 @@ test('100% JSON alignment: 5-6m buckets, gap clamp parity, targetMinutes, summar
   const parsed5m = parseDocumentaryImportInput(JSON.stringify(fiveMinPayload), { formatHint: 'json' });
   assert.equal(parsed5m.errorCount, 0, JSON.stringify(parsed5m.issues));
   assert.equal(parsed5m.issues.some((i) => i.code === 'short_duration'), false);
+
+  const short5mParsed = parseDocumentaryImportInput(
+    JSON.stringify({
+      ...fiveMinPayload,
+      stories: [{ ...fiveMinPayload.stories[0], scenes: [makeMinimalScene(1, 'यह एक छोटी टेस्ट लाइन है।')] }],
+    }),
+    { formatHint: 'json' }
+  );
+  const short5mWarn = short5mParsed.issues.find((i) => i.code === 'short_duration');
+  assert.ok(short5mWarn && short5mWarn.message.includes('For a 5 min video'), JSON.stringify(short5mWarn));
+
   const bp5m = parsed5m.scripts[0].blueprint;
   assert.equal(bp5m.summary, '1991 भुगतान संतुलन संकट और आरबीआई सोने की कहानी।');
   assert.equal(bp5m.explicitCategoryLocked, true);

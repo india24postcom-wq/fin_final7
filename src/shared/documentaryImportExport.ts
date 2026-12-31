@@ -1237,7 +1237,10 @@ function finalizeBlueprint(
       : 6.5;
 
   if (estMinutes < targetWarnFloorMin && scenes.length > 0) {
-    const msg = `"${titleHi}": currently ~${estMinutes} min (${wordCount} words). For a 7–12 min video, target ~950–1,650 spoken words across 18–36 scenes.`;
+    const isShorterTarget = Number.isFinite(explicitTargetMin) && explicitTargetMin >= 1 && explicitTargetMin < 6.5;
+    const msg = isShorterTarget
+      ? `"${titleHi}": currently ~${estMinutes} min (${wordCount} words). For a ${Math.round(explicitTargetMin)} min video, target ~${Math.round(explicitTargetMin * 135)}–${Math.round(explicitTargetMin * 165)} spoken words across ${Math.max(6, Math.round(explicitTargetMin * 2.5))}–${Math.max(8, Math.round(explicitTargetMin * 3.2))} scenes.`
+      : `"${titleHi}": currently ~${estMinutes} min (${wordCount} words). For a 7–12 min video, target ~950–1,650 spoken words across 18–36 scenes.`;
     warnings.push(msg);
     storyIssues.push({
       severity: 'warning',
